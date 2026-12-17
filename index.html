@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>工具箱 · 统一访问入口</title>
+<style>
+:root {
+  --bg: #f5f7fb;
+  --bg-grid: rgba(102, 126, 234, 0.06);
+  --card: #ffffff;
+  --text: #1e293b;
+  --text-sub: #64748b;
+  --text-mute: #94a3b8;
+  --border: #e8edf5;
+  --shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+  --shadow-hover: 0 16px 40px rgba(15, 23, 42, 0.12);
+  --accent: #667eea;
+  --accent-2: #764ba2;
+  --chip: #f1f5f9;
+  --radius: 16px;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Roboto, sans-serif;
+}
+body.dark {
+  --bg: #0f1524;
+  --bg-grid: rgba(102, 126, 234, 0.09);
+  --card: #1a2234;
+  --text: #e8edf7;
+  --text-sub: #9aa7bd;
+  --text-mute: #64748b;
+  --border: #2a3448;
+  --shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+  --shadow-hover: 0 16px 40px rgba(0, 0, 0, 0.45);
+  --chip: #243049;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: var(--font);
+  color: var(--text);
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--bg-grid) 1px, transparent 1px);
+  background-size: 22px 22px;
+  min-height: 100vh;
+  transition: background-color .3s, color .3s;
+}
+.wrap { max-width: 1400px; margin: 0 auto; padding: 0 32px; }
+
+/* 顶部横幅 */
+.hero {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: #fff;
+  padding: 64px 0 96px;
+}
+.hero::after {
+  content: "";
+  position: absolute;
+  right: -80px; top: -120px;
+  width: 420px; height: 420px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.08);
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  left: 45%; bottom: -180px;
+  width: 300px; height: 300px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.06);
+}
+.hero .wrap { position: relative; z-index: 1; }
+.brand { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; }
+.brand-mark {
+  width: 46px; height: 46px;
+  display: grid; place-items: center;
+  background: rgba(255,255,255,.18);
+  border: 1px solid rgba(255,255,255,.35);
+  border-radius: 13px;
+}
+.hero h1 { font-size: 34px; font-weight: 750; letter-spacing: .5px; }
+.hero p { margin-top: 10px; font-size: 15px; opacity: .88; }
+
+/* 主题切换 */
+.theme-btn {
+  position: absolute; top: 26px; right: 32px; z-index: 2;
+  width: 40px; height: 40px;
+  display: grid; place-items: center;
+  border-radius: 11px;
+  border: 1px solid rgba(255,255,255,.35);
+  background: rgba(255,255,255,.15);
+  color: #fff;
+  cursor: pointer;
+  transition: background .2s, transform .2s;
+}
+.theme-btn:hover { background: rgba(255,255,255,.28); transform: translateY(-2px); }
+.theme-btn svg { width: 19px; height: 19px; }
+
+/* 工具栏 */
+.toolbar { margin-top: -52px; position: relative; z-index: 3; }
+.search-box {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 0 18px;
+  height: 60px;
+  box-shadow: var(--shadow);
+}
+.search-box svg { width: 20px; height: 20px; color: var(--text-mute); flex: none; }
+.search-box input {
+  flex: 1;
+  border: 0; outline: 0; background: transparent;
+  color: var(--text); font-size: 15px; font-family: var(--font);
+}
+.search-box input::placeholder { color: var(--text-mute); }
+.count { font-size: 13px; color: var(--text-mute); white-space: nowrap; }
+
+/* 分组标题 */
+.section-head {
+  display: flex; align-items: baseline; gap: 12px;
+  margin: 40px 2px 20px;
+}
+.section-head h2 { font-size: 19px; font-weight: 700; }
+.section-head span { font-size: 13px; color: var(--text-mute); }
+
+/* 卡片网格 */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
+}
+.card {
+  position: relative;
+  display: flex; flex-direction: column;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 26px 24px 22px;
+  text-decoration: none;
+  color: inherit;
+  box-shadow: var(--shadow);
+  transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s, border-color .25s;
+  overflow: hidden;
+}
+.card::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0;
+  width: 4px; background: var(--accent); opacity: 0; transition: opacity .25s;
+}
+.card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-hover);
+  border-color: transparent;
+}
+.card:hover::before { opacity: 1; }
+.card-top { display: flex; align-items: flex-start; justify-content: space-between; }
+.icon {
+  width: 52px; height: 52px;
+  border-radius: 14px;
+  display: grid; place-items: center;
+  color: #fff;
+  flex: none;
+}
+.icon svg { width: 26px; height: 26px; }
+.arrow {
+  width: 34px; height: 34px;
+  display: grid; place-items: center;
+  border-radius: 9px;
+  background: var(--chip);
+  color: var(--text-sub);
+  transition: transform .25s, background .25s, color .25s;
+}
+.arrow svg { width: 17px; height: 17px; }
+.card:hover .arrow { transform: translate(2px, -2px); background: var(--accent); color: #fff; }
+.card h3 { margin-top: 20px; font-size: 18px; font-weight: 700; }
+.card p { margin-top: 8px; font-size: 14px; line-height: 1.65; color: var(--text-sub); min-height: 46px; }
+.tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 16px; }
+.tag {
+  font-size: 12px; color: var(--text-sub);
+  background: var(--chip);
+  padding: 4px 10px; border-radius: 20px;
+}
+
+/* 空状态 */
+.empty {
+  text-align: center; padding: 70px 20px;
+  color: var(--text-mute); font-size: 15px;
+  display: none;
+}
+
+/* 页脚 */
+footer {
+  margin-top: 56px; padding: 28px 0 40px;
+  border-top: 1px solid var(--border);
+  text-align: center; font-size: 13px; color: var(--text-mute);
+}
+
+@media (max-width: 640px) {
+  .wrap { padding: 0 20px; }
+  .hero { padding: 48px 0 84px; }
+  .hero h1 { font-size: 27px; }
+  .theme-btn { right: 20px; }
+  .grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <button class="theme-btn" id="themeBtn" title="切换主题" aria-label="切换主题"></button>
+  <div class="wrap">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      </div>
+      <h1>工具箱</h1>
+    </div>
+    <p>常用 HTML 工具的统一入口，点开即用，无需安装。</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="toolbar">
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4-4"/></svg>
+      <input id="search" type="text" placeholder="搜索工具名称或标签，快速定位…" autocomplete="off">
+      <span class="count" id="count"></span>
+    </div>
+  </div>
+
+  <div class="section-head">
+    <h2>全部工具</h2>
+    <span id="subCount"></span>
+  </div>
+
+  <section class="grid" id="grid"></section>
+  <div class="empty" id="empty">没有匹配的工具，换个关键词试试。</div>
+
+  <footer>
+    共 <b id="footCount">0</b> 个工具 · 需要新增工具？编辑本页顶部的 <code>TOOLS</code> 数组即可
+  </footer>
+</main>
+
+<script>
+/* ===== 新增工具：在这里添加一项即可 ===== */
+const TOOLS = [
+  {
+    name: "开发命令速查手册",
+    desc: "常用 Git、Linux、Docker、npm 等开发命令速查，按场景分类，随查随用。",
+    href: "./common.html",
+    tags: ["命令", "速查", "Git", "Linux"],
+    color: "linear-gradient(135deg,#667eea,#764ba2)",
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 17 6-6-6-6"/><path d="M12 19h8"/></svg>'
+  },
+  {
+    name: "Ubuntu 账号命令生成器",
+    desc: "一键生成 Ubuntu 临时账号创建命令，含用户组、权限与有效期配置。",
+    href: "./ubuntu.html",
+    tags: ["Ubuntu", "账号", "命令生成", "运维"],
+    color: "linear-gradient(135deg,#E95420,#77216F)",
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M7 7h.01M7 17h.01"/></svg>'
+  }
+];
+
+const ICON_ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>';
+const ICON_SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const ICON_MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>';
+
+const grid = document.getElementById("grid");
+const empty = document.getElementById("empty");
+const search = document.getElementById("search");
+const count = document.getElementById("count");
+const subCount = document.getElementById("subCount");
+const footCount = document.getElementById("footCount");
+
+function render(list) {
+  grid.innerHTML = list.map(t => `
+    <a class="card" href="${t.href}" style="--accent:${t.color}">
+      <div class="card-top">
+        <div class="icon" style="background:${t.color}">${t.icon}</div>
+        <div class="arrow">${ICON_ARROW}</div>
+      </div>
+      <h3>${t.name}</h3>
+      <p>${t.desc}</p>
+      <div class="tags">${t.tags.map(x => `<span class="tag">${x}</span>`).join("")}</div>
+    </a>
+  `).join("");
+  empty.style.display = list.length ? "none" : "block";
+  count.textContent = `${list.length} / ${TOOLS.length}`;
+  subCount.textContent = `共 ${list.length} 个`;
+}
+render(TOOLS);
+footCount.textContent = TOOLS.length;
+
+search.addEventListener("input", () => {
+  const q = search.value.trim().toLowerCase();
+  const list = TOOLS.filter(t =>
+    (t.name + " " + t.desc + " " + t.tags.join(" ")).toLowerCase().includes(q)
+  );
+  render(list);
+});
+
+/* 主题切换，记忆偏好 */
+const themeBtn = document.getElementById("themeBtn");
+function setTheme(dark) {
+  document.body.classList.toggle("dark", dark);
+  themeBtn.innerHTML = dark ? ICON_SUN : ICON_MOON;
+  localStorage.setItem("toolbox-theme", dark ? "dark" : "light");
+}
+const saved = localStorage.getItem("toolbox-theme");
+setTheme(saved ? saved === "dark" : false);
+themeBtn.addEventListener("click", () => setTheme(!document.body.classList.contains("dark")));
+</script>
+</body>
+</html>
