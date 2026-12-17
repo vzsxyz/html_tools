@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark"><head><meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ubuntu 临时账号命令生成器</title>
+  <!-- 本地 Tailwind Play CDN（assets/tailwindcss.js） -->
+  <script src="./assets/tailwindcss.js"></script>
+  <!-- 本地 Inter 与 JetBrains Mono 字体（assets/fonts.css） -->
+  <link href="./assets/fonts.css" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+          },
+          colors: {
+            ubuntu: {
+              orange: '#E95420',
+              aubergine: '#77216F',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* 自定义滚动条 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.6);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(71, 85, 105, 0.7);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.9);
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+  <!-- 背景装饰网格与光晕 -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
+    <div class="absolute -top-40 -left-40 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl"></div>
+    <div class="absolute top-1/3 -right-40 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl"></div>
+    <div class="absolute inset-0 bg-[linear-gradient(to_right,#1e293b_1px,transparent_1px),linear-gradient(to_bottom,#1e293b_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] opacity-25"></div>
+  </div>
+
+  <!-- 全局 Toast 提示容器 -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- 顶部导航栏 -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 shrink-0">
+          <svg class="w-5 h-5 text-slate-950" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">Ubuntu 临时账号命令生成器</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              CLI Helper
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 hidden sm:block">支持参数实时联动与安全转义，一键生成创建、改密、解除占用与彻底清理命令</p>
+        </div>
+      </div>
+
+      <!-- 下载此 HTML 文件按钮 -->
+      <button id="download-html-btn" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700/80 hover:border-emerald-500/50 transition-all shadow-sm active:scale-[0.98] shrink-0" title="保存单文件 HTML 到本地，支持完全离线使用">
+        <svg class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+        </svg>
+        <span>下载离线 HTML</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 主内容区 -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+
+      <!-- 左侧配置面板 (5列，桌面端粘性定位) -->
+      <section class="lg:col-span-5 lg:sticky lg:top-24 space-y-6">
+        <div class="rounded-2xl bg-slate-900/80 border border-slate-800/90 p-5 sm:p-6 shadow-xl backdrop-blur-sm space-y-6">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-200">账号参数配置</h2>
+            </div>
+            <button id="reset-form-btn" type="button" class="text-xs text-slate-400 hover:text-emerald-400 transition-colors px-2 py-1 rounded-lg hover:bg-slate-800/60">
+              重置默认
+            </button>
+          </div>
+
+          <!-- 1. 临时账号用户名 -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <label for="username-input" class="block text-sm font-medium text-slate-200">
+                临时账号用户名 <span class="text-rose-400">*</span>
+              </label>
+              <span id="username-badge" class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">格式合法</span>
+            </div>
+            <div class="relative">
+              <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500 font-mono text-sm">
+                @
+              </div>
+              <input id="username-input" type="text" value="aitmp" placeholder="aitmp" autocomplete="off" spellcheck="false" class="w-full pl-8 pr-4 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700/80 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 text-slate-100 font-mono text-sm outline-none transition-all">
+            </div>
+            <p id="username-hint" class="text-xs text-slate-400 leading-relaxed">
+              仅支持小写字母 (<code class="text-slate-300">a-z</code>)、数字 (<code class="text-slate-300">0-9</code>)、下划线 (<code class="text-slate-300">_</code>) 和连字符 (<code class="text-slate-300">-</code>)，且必须以小写字母或下划线开头。
+            </p>
+          </div>
+
+          <!-- 2. 账号密码 -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <label for="password-input" class="block text-sm font-medium text-slate-200">
+                登录密码 <span class="text-rose-400">*</span>
+              </label>
+              <button id="generate-pwd-btn" type="button" class="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-400 hover:text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/20 px-2.5 py-1 rounded-lg transition-all active:scale-95">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                </svg>
+                <span>随机生成强密码</span>
+              </button>
+            </div>
+            <div class="relative flex items-center">
+              <input id="password-input" type="text" placeholder="输入或点击右上角生成强密码" autocomplete="new-password" spellcheck="false" class="w-full pl-3.5 pr-20 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700/80 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 text-slate-100 font-mono text-sm outline-none transition-all">
+              <div class="absolute right-2 flex items-center gap-1">
+                <button id="copy-pwd-btn" type="button" title="复制纯密码" class="p-1.5 rounded-lg text-slate-400 hover:text-emerald-400 hover:bg-slate-800 transition-colors">
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                  </svg>
+                </button>
+                <button id="toggle-pwd-btn" type="button" title="显示/隐藏密码" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition-colors">
+                  <!-- 眼睛图标由 JS 动态切换 -->
+                  <svg id="eye-icon" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <!-- 密码强度条 -->
+            <div class="flex items-center justify-between text-xs pt-0.5">
+              <div class="flex items-center gap-1.5 flex-1 max-w-[160px]">
+                <div id="pwd-bar-1" class="h-1.5 flex-1 rounded-full transition-colors bg-emerald-500"></div>
+                <div id="pwd-bar-2" class="h-1.5 flex-1 rounded-full transition-colors bg-emerald-500"></div>
+                <div id="pwd-bar-3" class="h-1.5 flex-1 rounded-full transition-colors bg-emerald-500"></div>
+                <div id="pwd-bar-4" class="h-1.5 flex-1 rounded-full transition-colors bg-emerald-500"></div>
+              </div>
+              <span id="pwd-strength-text" class="font-medium text-emerald-400">强度：强</span>
+            </div>
+          </div>
+
+          <!-- 3. 过期时间设置 -->
+          <div class="space-y-3 pt-1 border-t border-slate-800/80">
+            <div class="flex items-center justify-between">
+              <label class="block text-sm font-medium text-slate-200">账号过期策略</label>
+              <!-- 模式切换 Tab -->
+              <div class="inline-flex p-1 rounded-xl bg-slate-950 border border-slate-800">
+                <button id="mode-never-btn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium transition-all bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                  永不过期
+                </button>
+                <button id="mode-days-btn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium transition-all text-slate-400 hover:text-slate-200 border border-transparent">
+                  按有效天数
+                </button>
+              </div>
+            </div>
+
+            <!-- 按有效天数设置 -->
+            <div id="expiry-days-panel" class="hidden space-y-3">
+              <div class="flex items-center gap-2">
+                <div class="relative flex-1">
+                  <input id="days-input" type="number" min="1" max="3650" value="7" class="w-full pl-3.5 pr-12 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700/80 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 text-slate-100 font-mono text-sm outline-none transition-all">
+                  <span class="absolute inset-y-0 right-3.5 flex items-center text-xs text-slate-400 pointer-events-none">
+                    天后过期
+                  </span>
+                </div>
+              </div>
+              <!-- 快捷天数按钮 -->
+              <div class="grid grid-cols-4 gap-2">
+                <button type="button" data-days="1" class="quick-days-btn py-2 px-2 rounded-xl text-xs font-medium bg-slate-950 hover:bg-slate-800 text-slate-300 border border-slate-800 hover:border-emerald-500/40 transition-all">
+                  1 天
+                </button>
+                <button type="button" data-days="3" class="quick-days-btn py-2 px-2 rounded-xl text-xs font-medium bg-slate-950 hover:bg-slate-800 text-slate-300 border border-slate-800 hover:border-emerald-500/40 transition-all">
+                  3 天
+                </button>
+                <button type="button" data-days="7" class="quick-days-btn py-2 px-2 rounded-xl text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 transition-all">
+                  7 天
+                </button>
+                <button type="button" data-days="30" class="quick-days-btn py-2 px-2 rounded-xl text-xs font-medium bg-slate-950 hover:bg-slate-800 text-slate-300 border border-slate-800 hover:border-emerald-500/40 transition-all">
+                  30 天
+                </button>
+              </div>
+            </div>
+
+            <!-- 最终过期状态预览条 -->
+            <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-950/70 border border-slate-800/90 text-xs">
+              <span id="computed-expiry-label" class="text-slate-400">账号过期状态：</span>
+              <span id="computed-expiry-date" class="font-mono font-semibold text-emerald-400">永不过期</span>
+            </div>
+          </div>
+
+          <!-- 4. 可选配置开关 -->
+          <div class="space-y-3 pt-1 border-t border-slate-800/80">
+            <span class="block text-sm font-medium text-slate-200">权限与清理选项</span>
+
+            <!-- 开关 1：授予 sudo 权限 -->
+            <label class="flex items-center justify-between p-3 rounded-xl bg-slate-950/60 border border-slate-800/80 hover:border-slate-700 cursor-pointer transition-colors">
+              <div class="pr-3">
+                <div class="text-sm font-medium text-slate-200 flex items-center gap-2">
+                  <span>授予 sudo 管理员权限</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">高权限</span>
+                </div>
+                <p class="text-xs text-slate-400 mt-0.5">追加 <code class="text-slate-300">usermod -aG sudo</code>，允许执行管理员命令</p>
+              </div>
+              <div class="relative inline-flex items-center shrink-0">
+                <input id="sudo-toggle" type="checkbox" class="sr-only peer">
+                <div class="w-11 h-6 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-slate-300 after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500 peer-checked:after:bg-white"></div>
+              </div>
+            </label>
+
+            <!-- 开关 2：彻底删除家目录 -->
+            <label class="flex items-center justify-between p-3 rounded-xl bg-slate-950/60 border border-slate-800/80 hover:border-slate-700 cursor-pointer transition-colors">
+              <div class="pr-3">
+                <div class="text-sm font-medium text-slate-200">删除时彻底清理家目录 (<code class="text-emerald-400 text-xs">-r</code>)</div>
+                <p class="text-xs text-slate-400 mt-0.5">使用 <code class="text-slate-300">userdel -r</code> 同步移除 <code class="text-slate-300">/home/用户名</code> 与邮件池</p>
+              </div>
+              <div class="relative inline-flex items-center shrink-0">
+                <input id="remove-home-toggle" type="checkbox" checked="" class="sr-only peer">
+                <div class="w-11 h-6 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-slate-300 after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500 peer-checked:after:bg-white"></div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- 安全提示卡片 -->
+        <div class="rounded-2xl bg-amber-500/5 border border-amber-500/20 p-4 text-xs text-amber-200/90 space-y-1.5 leading-relaxed">
+          <div class="flex items-center gap-2 font-semibold text-amber-300">
+            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+            </svg>
+            <span>安全与审计提示</span>
+          </div>
+          <p class="text-slate-300/90">
+            1. 自动化命令使用 <code class="text-amber-300">chpasswd</code> 非交互设置密码，可能会在 <code class="text-amber-300">~/.bash_history</code> 中留下明文密码记录。敏感环境建议执行后运行 <code class="text-amber-300">history -c</code>，或改用分步命令中的交互式 <code class="text-amber-300">sudo passwd</code>。
+          </p>
+          <p class="text-slate-300/90">
+            2. Linux <code class="text-amber-300">chage -E -1</code> 表示永不过期；<code class="text-amber-300">chage -E YYYY-MM-DD</code> 表示账号将在该日期到期（次日 00:00 起禁止登录，已建立的 SSH 会话需手动终止）。
+          </p>
+        </div>
+      </section>
+
+      <!-- 右侧实时命令输出面板 (7列) -->
+      <section class="lg:col-span-7 space-y-6">
+
+        <!-- 校验错误警告横幅（仅在输入不合法时显示） -->
+        <div id="validation-banner" class="hidden rounded-2xl bg-rose-500/10 border border-rose-500/30 p-4 flex items-start gap-3 text-sm text-rose-200">
+          <svg class="w-5 h-5 text-rose-400 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+          <div>
+            <p class="font-semibold text-rose-300">当前参数存在格式问题</p>
+            <p id="validation-banner-msg" class="text-xs text-rose-200/80 mt-0.5">请检查用户名或密码输入。</p>
+          </div>
+        </div>
+
+        <!-- 输出块 1：一键创建临时账号完整命令 -->
+        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl overflow-hidden">
+          <div class="px-4 sm:px-5 py-3.5 bg-slate-900 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="flex items-center justify-center w-6 h-6 rounded-lg bg-emerald-500/15 text-emerald-400 text-xs font-bold font-mono">1</span>
+              <div>
+                <h3 class="text-sm font-semibold text-white">一键创建临时账号（推荐）</h3>
+                <p class="text-[11px] text-slate-400">合并建号、单引号安全设密、设置过期策略与状态校验</p>
+              </div>
+            </div>
+            <button type="button" data-copy-target="cmd-oneline" class="copy-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition-all shadow-sm shadow-emerald-500/20 active:scale-95">
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+              </svg>
+              <span>复制命令</span>
+            </button>
+          </div>
+          <div class="p-4 sm:p-5 bg-slate-950/90 relative group">
+            <pre class="overflow-x-auto text-xs sm:text-sm font-mono leading-relaxed text-emerald-300"><code id="cmd-oneline">sudo useradd -m -s /bin/bash aitmp &amp;&amp; \
+echo 'aitmp:DFRJW4+a!5^jKxR-' | sudo chpasswd &amp;&amp; \
+sudo chage -E -1 aitmp &amp;&amp; \
+sudo chage -l aitmp</code></pre>
+          </div>
+        </div>
+
+        <!-- 输出块 2：分步创建与状态检查 -->
+        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl overflow-hidden">
+          <div class="px-4 sm:px-5 py-3.5 bg-slate-900 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="flex items-center justify-center w-6 h-6 rounded-lg bg-cyan-500/15 text-cyan-400 text-xs font-bold font-mono">2</span>
+              <div>
+                <h3 class="text-sm font-semibold text-white">分步创建与状态检查</h3>
+                <p class="text-[11px] text-slate-400">拆分为建号、设密、过期控制与状态核验的独立命令</p>
+              </div>
+            </div>
+            <button type="button" data-copy-target="cmd-stepwise" class="copy-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-all active:scale-95">
+              <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 0 002 2z"></path>
+              </svg>
+              <span>复制命令</span>
+            </button>
+          </div>
+          <div class="p-4 sm:p-5 bg-slate-950/90">
+            <pre class="overflow-x-auto text-xs sm:text-sm font-mono leading-relaxed text-slate-200"><code id="cmd-stepwise"># 1. 创建用户并自动建立 /home/aitmp 家目录
+sudo useradd -m -s /bin/bash aitmp
+
+# 2. 设置账号密码（使用单引号安全转义特殊字符）
+echo 'aitmp:DFRJW4+a!5^jKxR-' | sudo chpasswd
+
+# 3. 设置账号永不过期（-1 表示移除过期日期限制）
+sudo chage -E -1 aitmp
+
+# 4. 验证账号与过期时间配置
+sudo chage -l aitmp</code></pre>
+          </div>
+        </div>
+
+        <!-- 输出块 3：查看密码状态与修改密码 -->
+        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl overflow-hidden">
+          <div class="px-4 sm:px-5 py-3.5 bg-slate-900 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="flex items-center justify-center w-6 h-6 rounded-lg bg-indigo-500/15 text-indigo-400 text-xs font-bold font-mono">3</span>
+              <div>
+                <h3 class="text-sm font-semibold text-white">查看密码状态与修改密码</h3>
+                <p class="text-[11px] text-slate-400">Linux 不可逆查看明文密码，支持检查加密状态、有效期及重置密码</p>
+              </div>
+            </div>
+            <button type="button" data-copy-target="cmd-password" class="copy-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/30 transition-all active:scale-95">
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+              </svg>
+              <span>复制命令</span>
+            </button>
+          </div>
+          <div class="p-4 sm:p-5 bg-slate-950/90">
+            <pre class="overflow-x-auto text-xs sm:text-sm font-mono leading-relaxed text-indigo-200"><code id="cmd-password"># 说明：Linux 出于安全机制存储单向加密哈希，无法逆向查看明文密码
+
+# 1) 查看密码状态与过期信息
+sudo passwd -S aitmp                  # 查看密码状态（P=已设密 L=锁定 NP=无密码）及最后修改日期
+sudo chage -l aitmp                   # 查看密码有效期策略与账号最终过期日期
+sudo grep '^aitmp:' /etc/shadow       # 查看 /etc/shadow 中的加密密码哈希字段（仅管理员可见）
+
+# 2) 修改账号密码
+echo 'aitmp:DFRJW4+a!5^jKxR-' | sudo chpasswd    # 非交互式直接修改为当前表单密码（已做单引号安全转义）
+sudo passwd aitmp                     # 交互式修改密码（推荐：按终端提示手动输入两次新密码，不留历史记录）</code></pre>
+          </div>
+        </div>
+
+        <!-- 输出块 4：强制解除占用并彻底删除账号 -->
+        <div class="rounded-2xl bg-slate-900/90 border border-rose-500/40 shadow-xl shadow-rose-950/20 overflow-hidden">
+          <div class="px-4 sm:px-5 py-3.5 bg-gradient-to-r from-rose-950/50 via-slate-900 to-amber-950/30 border-b border-rose-500/30 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="flex items-center justify-center w-6 h-6 rounded-lg bg-rose-500/20 text-rose-400 text-xs font-bold font-mono">4</span>
+              <div>
+                <div class="flex items-center gap-2">
+                  <h3 class="text-sm font-semibold text-white">强制解除占用并彻底删除账号</h3>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 font-medium">防占用升级版</span>
+                </div>
+                <p class="text-[11px] text-slate-400">解决 <code class="text-rose-300">userdel: user xxx is currently used by process xxx</code> 进程占用报错</p>
+              </div>
+            </div>
+            <button type="button" data-copy-target="cmd-delete" class="copy-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-500/40 transition-all active:scale-95">
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+              </svg>
+              <span>复制命令</span>
+            </button>
+          </div>
+          <div class="p-4 sm:p-5 bg-slate-950/90">
+            <pre class="overflow-x-auto text-xs sm:text-sm font-mono leading-relaxed text-rose-200"><code id="cmd-delete"># 1) 排查当前占用进程（查看导致 userdel 报错的具体 PID 与命令行）
+ps -fp $(pgrep -u aitmp) 2&gt;/dev/null || echo "无活跃进程"
+
+# 2) 强制结束该用户所有进程及 systemd 会话，彻底解除进程占用
+sudo loginctl terminate-user aitmp 2&gt;/dev/null; sudo pkill -9 -u aitmp 2&gt;/dev/null; sleep 1
+
+# 3) 删除账号、家目录及邮件池
+# 若仍提示被特定 PID 占用（如 process 855112），可先执行：sudo kill -9 &lt;PID&gt;
+sudo userdel -r aitmp
+
+# 4) 清理残留定时任务与目录，并验证删除结果（提示 no such user 即清理完成）
+sudo crontab -r -u aitmp 2&gt;/dev/null; sudo rm -rf /home/aitmp &amp;&amp; id aitmp</code></pre>
+          </div>
+        </div>
+
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      // DOM 元素引用
+      const usernameInput = document.getElementById('username-input');
+      const usernameBadge = document.getElementById('username-badge');
+      const usernameHint = document.getElementById('username-hint');
+
+      const passwordInput = document.getElementById('password-input');
+      const generatePwdBtn = document.getElementById('generate-pwd-btn');
+      const togglePwdBtn = document.getElementById('toggle-pwd-btn');
+      const copyPwdBtn = document.getElementById('copy-pwd-btn');
+      const eyeIcon = document.getElementById('eye-icon');
+      const pwdStrengthText = document.getElementById('pwd-strength-text');
+      const pwdBars = [
+        document.getElementById('pwd-bar-1'),
+        document.getElementById('pwd-bar-2'),
+        document.getElementById('pwd-bar-3'),
+        document.getElementById('pwd-bar-4'),
+      ];
+
+      const modeNeverBtn = document.getElementById('mode-never-btn');
+      const modeDaysBtn = document.getElementById('mode-days-btn');
+      const expiryDaysPanel = document.getElementById('expiry-days-panel');
+      const daysInput = document.getElementById('days-input');
+      const quickDaysBtns = document.querySelectorAll('.quick-days-btn');
+      const computedExpiryLabelEl = document.getElementById('computed-expiry-label');
+      const computedExpiryDateEl = document.getElementById('computed-expiry-date');
+
+      const sudoToggle = document.getElementById('sudo-toggle');
+      const removeHomeToggle = document.getElementById('remove-home-toggle');
+      const resetFormBtn = document.getElementById('reset-form-btn');
+      const downloadHtmlBtn = document.getElementById('download-html-btn');
+
+      const validationBanner = document.getElementById('validation-banner');
+      const validationBannerMsg = document.getElementById('validation-banner-msg');
+
+      const cmdOnelineEl = document.getElementById('cmd-oneline');
+      const cmdStepwiseEl = document.getElementById('cmd-stepwise');
+      const cmdPasswordEl = document.getElementById('cmd-password');
+      const cmdDeleteEl = document.getElementById('cmd-delete');
+      const copyBtns = document.querySelectorAll('.copy-btn');
+
+      // 当前过期设置模式: 'never' | 'days'
+      let expiryMode = 'never';
+      let isPasswordVisible = true;
+
+      // Linux 用户名合法正则 (Ubuntu/Debian 默认 NAME_REGEX: 小写字母或下划线开头，后接小写字母、数字、下划线或连字符，最长32位)
+      const LINUX_USER_REGEX = /^[a-z_][a-z0-9_-]{0,31}$/;
+      // 保留系统关键用户名黑名单保护
+      const RESERVED_USERS = new Set(['root', 'daemon', 'bin', 'sys', 'sync', 'games', 'man', 'lp', 'mail', 'news', 'uucp', 'proxy', 'www-data', 'backup', 'list', 'irc', 'gnats', 'nobody', 'systemd-network', 'systemd-resolve', 'syslog', 'ubuntu', 'admin']);
+
+      /**
+       * 格式化日期对象为本地 YYYY-MM-DD
+       */
+      function formatDateLocal(dateObj) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const d = String(dateObj.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      /**
+       * 获取当前日期加上 N 天后的 YYYY-MM-DD
+       */
+      function getFutureDateString(daysToAdd) {
+        const d = new Date();
+        d.setDate(d.getDate() + daysToAdd);
+        return formatDateLocal(d);
+      }
+
+      /**
+       * 单引号 Shell 安全转义函数
+       * 将字符串包裹在单引号中，并将内部单引号替换为 '\''
+       */
+      function shellEscapeSingle(str) {
+        return `'${String(str).replace(/'/g, "'\\''")}'`;
+      }
+
+      /**
+       * 生成随机强密码（避免引入容易引起终端歧义的引号和反斜杠，保证高熵与高兼容性）
+       */
+      function generateStrongPassword(length = 16) {
+        const upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+        const lower = 'abcdefghijkmnopqrstuvwxyz';
+        const digits = '23456789';
+        const symbols = '!@#$%^&*_-+=?';
+        const all = upper + lower + digits + symbols;
+
+        const getRand = (charset) => {
+          const array = new Uint32Array(1);
+          window.crypto.getRandomValues(array);
+          return charset[array[0] % charset.length];
+        };
+
+        let pwdChars = [
+          getRand(upper),
+          getRand(lower),
+          getRand(digits),
+          getRand(symbols),
+        ];
+
+        for (let i = pwdChars.length; i < length; i++) {
+          pwdChars.push(getRand(all));
+        }
+
+        // Fisher-Yates 洗牌
+        for (let i = pwdChars.length - 1; i > 0; i--) {
+          const array = new Uint32Array(1);
+          window.crypto.getRandomValues(array);
+          const j = array[0] % (i + 1);
+          [pwdChars[i], pwdChars[j]] = [pwdChars[j], pwdChars[i]];
+        }
+
+        return pwdChars.join('');
+      }
+
+      /**
+       * 评估并渲染密码强度指示条
+       */
+      function updatePasswordStrength(pwd) {
+        let score = 0;
+        if (pwd.length >= 8) score++;
+        if (pwd.length >= 12) score++;
+        if (/[a-z]/.test(pwd) && /[A-Z]/.test(pwd)) score++;
+        if (/[0-9]/.test(pwd) && /[^a-zA-Z0-9]/.test(pwd)) score++;
+
+        if (pwd.length === 0) score = 0;
+
+        const configs = [
+          { label: '未设置', color: 'bg-slate-800', text: 'text-slate-400' },
+          { label: '弱', color: 'bg-rose-500', text: 'text-rose-400' },
+          { label: '一般', color: 'bg-amber-500', text: 'text-amber-400' },
+          { label: '良好', color: 'bg-cyan-500', text: 'text-cyan-400' },
+          { label: '强', color: 'bg-emerald-500', text: 'text-emerald-400' },
+        ];
+
+        const current = configs[score];
+        pwdBars.forEach((bar, idx) => {
+          bar.className = `h-1.5 flex-1 rounded-full transition-colors ${idx < score ? current.color : 'bg-slate-800'}`;
+        });
+        pwdStrengthText.textContent = `强度：${current.label}`;
+        pwdStrengthText.className = `font-medium ${current.text}`;
+      }
+
+      /**
+       * 显示全局 Toast 提示
+       */
+      function showToast(message, type = 'success') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        const isSuccess = type === 'success';
+        toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-2xl border text-xs sm:text-sm font-medium transform transition-all duration-300 translate-y-2 opacity-0 ${
+          isSuccess
+            ? 'bg-slate-900/95 border-emerald-500/40 text-emerald-300'
+            : 'bg-slate-900/95 border-rose-500/40 text-rose-300'
+        }`;
+
+        toast.innerHTML = isSuccess
+          ? `<svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg><span>${message}</span>`
+          : `<svg class="w-4 h-4 text-rose-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg><span>${message}</span>`;
+
+        container.appendChild(toast);
+
+        requestAnimationFrame(() => {
+          toast.classList.remove('translate-y-2', 'opacity-0');
+        });
+
+        setTimeout(() => {
+          toast.classList.add('translate-y-2', 'opacity-0');
+          setTimeout(() => toast.remove(), 300);
+        }, 2200);
+      }
+
+      /**
+       * 兼容性剪贴板复制函数（优先使用 document.execCommand 兼容 iFrame，辅以 navigator.clipboard）
+       */
+      function copyTextToClipboard(text, triggerBtn = null) {
+        if (!text) return;
+
+        let copied = false;
+        try {
+          const textarea = document.createElement('textarea');
+          textarea.value = text;
+          textarea.setAttribute('readonly', '');
+          textarea.style.position = 'fixed';
+          textarea.style.top = '-9999px';
+          textarea.style.left = '-9999px';
+          document.body.appendChild(textarea);
+          textarea.select();
+          textarea.setSelectionRange(0, textarea.value.length);
+          copied = document.execCommand('copy');
+          document.body.removeChild(textarea);
+        } catch (err) {
+          copied = false;
+        }
+
+        if (!copied && navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(() => {});
+        }
+
+        showToast('已复制到剪贴板');
+
+        if (triggerBtn) {
+          const span = triggerBtn.querySelector('span');
+          if (span) {
+            const originalText = span.textContent;
+            span.textContent = '已复制 ✓';
+            setTimeout(() => {
+              span.textContent = originalText;
+            }, 1500);
+          }
+        }
+      }
+
+      /**
+       * 校验用户名并返回状态
+       */
+      function validateUsername(rawName) {
+        const name = rawName.trim();
+        if (!name) {
+          return { valid: false, message: '用户名不能为空，请输入临时账号名称。' };
+        }
+        if (RESERVED_USERS.has(name)) {
+          return { valid: false, message: `“${name}” 为系统保留或常见高危账号名，请更换其他临时用户名。` };
+        }
+        if (!LINUX_USER_REGEX.test(name)) {
+          return {
+            valid: false,
+            message: '用户名格式不合法：必须以小写字母或下划线开头，仅允许小写字母、数字、下划线和连字符（1~32位）。'
+          };
+        }
+        return { valid: true, message: '格式合法' };
+      }
+
+      /**
+       * 计算目标过期日期字符串 YYYY-MM-DD；永不过期返回 null
+       */
+      function resolveExpiryDate() {
+        if (expiryMode === 'never') {
+          return null;
+        }
+        let days = parseInt(daysInput.value, 10);
+        if (isNaN(days) || days < 1) days = 1;
+        if (days > 3650) days = 3650;
+        return getFutureDateString(days);
+      }
+
+      /**
+       * 核心：根据所有表单状态实时生成并更新命令输出
+       */
+      function updateAllCommands() {
+        const rawUser = usernameInput.value;
+        const user = rawUser.trim() || 'aitmp';
+        const pwd = passwordInput.value;
+        const isNeverExpire = expiryMode === 'never';
+        const expiryDate = resolveExpiryDate();
+        const grantSudo = sudoToggle.checked;
+        const removeHome = removeHomeToggle.checked;
+
+        // 更新过期状态显示
+        if (isNeverExpire) {
+          computedExpiryLabelEl.textContent = '账号过期状态：';
+          computedExpiryDateEl.textContent = '永不过期';
+          computedExpiryDateEl.className = 'font-mono font-semibold text-emerald-400';
+        } else {
+          computedExpiryLabelEl.textContent = '目标到期日期 (YYYY-MM-DD)：';
+          computedExpiryDateEl.textContent = expiryDate;
+          computedExpiryDateEl.className = 'font-mono font-semibold text-cyan-400';
+        }
+
+        // 校验用户名
+        const userCheck = validateUsername(rawUser);
+        if (userCheck.valid) {
+          usernameInput.classList.remove('border-rose-500', 'focus:border-rose-500', 'focus:ring-rose-500/20');
+          usernameInput.classList.add('border-slate-700/80', 'focus:border-emerald-500', 'focus:ring-emerald-500/20');
+          usernameBadge.textContent = '格式合法';
+          usernameBadge.className = 'text-[11px] font-mono px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20';
+          usernameHint.className = 'text-xs text-slate-400 leading-relaxed';
+        } else {
+          usernameInput.classList.remove('border-slate-700/80', 'focus:border-emerald-500', 'focus:ring-emerald-500/20');
+          usernameInput.classList.add('border-rose-500', 'focus:border-rose-500', 'focus:ring-rose-500/20');
+          usernameBadge.textContent = '格式错误';
+          usernameBadge.className = 'text-[11px] font-mono px-2 py-0.5 rounded-md bg-rose-500/10 text-rose-400 border border-rose-500/20';
+          usernameHint.className = 'text-xs text-rose-400 leading-relaxed';
+        }
+
+        // 检查全局警告横幅
+        const errors = [];
+        if (!userCheck.valid) errors.push(userCheck.message);
+        if (!pwd) errors.push('登录密码为空，建议设置强密码。');
+        if (!isNeverExpire && !expiryDate) errors.push('请设置有效的过期天数。');
+
+        if (errors.length > 0) {
+          validationBanner.classList.remove('hidden');
+          validationBannerMsg.textContent = errors.join(' ');
+        } else {
+          validationBanner.classList.add('hidden');
+        }
+
+        // 转义凭据供 chpasswd 使用
+        const escapedCreds = shellEscapeSingle(`${user}:${pwd}`);
+
+        const chageExpireCmd = isNeverExpire
+          ? `sudo chage -E -1 ${user}`
+          : `sudo chage -E ${expiryDate} ${user}`;
+        const expiryStepComment = isNeverExpire
+          ? `# 3. 设置账号永不过期（-1 表示移除过期日期限制）`
+          : `# 3. 设置账号过期日期 (${expiryDate} 到期，次日起禁止登录)`;
+
+        // 1. 构建“一键创建临时账号（推荐）”
+        const oneLineParts = [
+          `sudo useradd -m -s /bin/bash ${user}`,
+          `echo ${escapedCreds} | sudo chpasswd`,
+          chageExpireCmd
+        ];
+        if (grantSudo) {
+          oneLineParts.push(`sudo usermod -aG sudo ${user}`);
+        }
+        oneLineParts.push(`sudo chage -l ${user}`);
+        cmdOnelineEl.textContent = oneLineParts.join(' && \\\n');
+
+        // 2. 构建“分步创建与状态检查”
+        const stepLines = [
+          `# 1. 创建用户并自动建立 /home/${user} 家目录`,
+          `sudo useradd -m -s /bin/bash ${user}`,
+          ``,
+          `# 2. 设置账号密码（使用单引号安全转义特殊字符）`,
+          `echo ${escapedCreds} | sudo chpasswd`,
+          ``,
+          expiryStepComment,
+          chageExpireCmd
+        ];
+        if (grantSudo) {
+          stepLines.push(
+            ``,
+            `# 4. 授予 sudo 管理员权限`,
+            `sudo usermod -aG sudo ${user}`,
+            ``,
+            `# 5. 验证账号与过期时间配置`,
+            `sudo chage -l ${user}`
+          );
+        } else {
+          stepLines.push(
+            ``,
+            `# 4. 验证账号与过期时间配置`,
+            `sudo chage -l ${user}`
+          );
+        }
+        cmdStepwiseEl.textContent = stepLines.join('\n');
+
+        // 3. 构建“查看密码状态与修改密码”
+        const passwordLines = [
+          `# 说明：Linux 出于安全机制存储单向加密哈希，无法逆向查看明文密码`,
+          ``,
+          `# 1) 查看密码状态与过期信息`,
+          `sudo passwd -S ${user}                  # 查看密码状态（P=已设密 L=锁定 NP=无密码）及最后修改日期`,
+          `sudo chage -l ${user}                   # 查看密码有效期策略与账号最终过期日期`,
+          `sudo grep '^${user}:' /etc/shadow       # 查看 /etc/shadow 中的加密密码哈希字段（仅管理员可见）`,
+          ``,
+          `# 2) 修改账号密码`,
+          `echo ${escapedCreds} | sudo chpasswd    # 非交互式直接修改为当前表单密码（已做单引号安全转义）`,
+          `sudo passwd ${user}                     # 交互式修改密码（推荐：按终端提示手动输入两次新密码，不留历史记录）`
+        ];
+        cmdPasswordEl.textContent = passwordLines.join('\n');
+
+        // 4. 构建“强制解除占用并彻底删除账号”
+        const userdelCmd = removeHome ? `sudo userdel -r ${user}` : `sudo userdel ${user}`;
+        const cleanupExtra = removeHome
+          ? `sudo crontab -r -u ${user} 2>/dev/null; sudo rm -rf /home/${user} && id ${user}`
+          : `sudo crontab -r -u ${user} 2>/dev/null; id ${user}`;
+
+        const deleteLines = [
+          `# 1) 排查当前占用进程（查看导致 userdel 报错的具体 PID 与命令行）`,
+          `ps -fp $(pgrep -u ${user}) 2>/dev/null || echo "无活跃进程"`,
+          ``,
+          `# 2) 强制结束该用户所有进程及 systemd 会话，彻底解除进程占用`,
+          `sudo loginctl terminate-user ${user} 2>/dev/null; sudo pkill -9 -u ${user} 2>/dev/null; sleep 1`,
+          ``,
+          `# 3) ${removeHome ? '删除账号、家目录及邮件池' : '仅删除账号（保留 /home/' + user + ' 家目录）'}`,
+          `# 若仍提示被特定 PID 占用（如 process 855112），可先执行：sudo kill -9 <PID>`,
+          userdelCmd,
+          ``,
+          `# 4) 清理残留定时任务与目录，并验证删除结果（提示 no such user 即清理完成）`,
+          cleanupExtra
+        ];
+        cmdDeleteEl.textContent = deleteLines.join('\n');
+      }
+
+      const ACTIVE_MODE_BTN_CLASS = 'px-2.5 py-1 rounded-lg text-xs font-medium transition-all bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+      const INACTIVE_MODE_BTN_CLASS = 'px-2.5 py-1 rounded-lg text-xs font-medium transition-all text-slate-400 hover:text-slate-200 border border-transparent';
+
+      /**
+       * 切换过期模式（永不过期 vs 按有效天数）
+       */
+      function setExpiryMode(mode) {
+        expiryMode = mode;
+        const isNever = mode === 'never';
+        expiryDaysPanel.classList.toggle('hidden', isNever);
+        modeNeverBtn.className = isNever ? ACTIVE_MODE_BTN_CLASS : INACTIVE_MODE_BTN_CLASS;
+        modeDaysBtn.className = isNever ? INACTIVE_MODE_BTN_CLASS : ACTIVE_MODE_BTN_CLASS;
+        updateAllCommands();
+      }
+
+      /**
+       * 高亮快捷天数按钮
+       */
+      function highlightQuickDaysBtn(activeDays) {
+        quickDaysBtns.forEach((btn) => {
+          const btnDays = parseInt(btn.getAttribute('data-days'), 10);
+          if (btnDays === activeDays) {
+            btn.className = 'quick-days-btn py-2 px-2 rounded-xl text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 transition-all';
+          } else {
+            btn.className = 'quick-days-btn py-2 px-2 rounded-xl text-xs font-medium bg-slate-950 hover:bg-slate-800 text-slate-300 border border-slate-800 hover:border-emerald-500/40 transition-all';
+          }
+        });
+      }
+
+      // 绑定事件监听
+      usernameInput.addEventListener('input', updateAllCommands);
+
+      passwordInput.addEventListener('input', () => {
+        updatePasswordStrength(passwordInput.value);
+        updateAllCommands();
+      });
+
+      generatePwdBtn.addEventListener('click', () => {
+        const newPwd = generateStrongPassword(16);
+        passwordInput.value = newPwd;
+        updatePasswordStrength(newPwd);
+        updateAllCommands();
+        showToast('已生成 16 位高强度随机密码');
+      });
+
+      copyPwdBtn.addEventListener('click', () => {
+        if (!passwordInput.value) {
+          showToast('当前密码为空', 'error');
+          return;
+        }
+        copyTextToClipboard(passwordInput.value);
+      });
+
+      togglePwdBtn.addEventListener('click', () => {
+        isPasswordVisible = !isPasswordVisible;
+        passwordInput.type = isPasswordVisible ? 'text' : 'password';
+        eyeIcon.innerHTML = isPasswordVisible
+          ? `<path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />`
+          : `<path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />`;
+      });
+
+      modeNeverBtn.addEventListener('click', () => setExpiryMode('never'));
+      modeDaysBtn.addEventListener('click', () => setExpiryMode('days'));
+
+      daysInput.addEventListener('input', () => {
+        const val = parseInt(daysInput.value, 10);
+        highlightQuickDaysBtn(val);
+        updateAllCommands();
+      });
+
+      quickDaysBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const days = parseInt(btn.getAttribute('data-days'), 10);
+          daysInput.value = days;
+          highlightQuickDaysBtn(days);
+          updateAllCommands();
+        });
+      });
+
+      sudoToggle.addEventListener('change', updateAllCommands);
+      removeHomeToggle.addEventListener('change', updateAllCommands);
+
+      // 代码块一键复制按钮
+      copyBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.getAttribute('data-copy-target');
+          const targetEl = document.getElementById(targetId);
+          if (targetEl) {
+            copyTextToClipboard(targetEl.textContent, btn);
+          }
+        });
+      });
+
+      // 重置表单按钮
+      resetFormBtn.addEventListener('click', () => {
+        usernameInput.value = 'aitmp';
+        const freshPwd = generateStrongPassword(16);
+        passwordInput.value = freshPwd;
+        updatePasswordStrength(freshPwd);
+        daysInput.value = 7;
+        highlightQuickDaysBtn(7);
+        sudoToggle.checked = false;
+        removeHomeToggle.checked = true;
+        setExpiryMode('never');
+        showToast('已重置为默认配置');
+      });
+
+      // 下载当前单文件 HTML
+      downloadHtmlBtn.addEventListener('click', () => {
+        try {
+          // 克隆当前文档以避免把运行时动态插入的 Toast 打包进去
+          const docClone = document.documentElement.cloneNode(true);
+          const toastContainerClone = docClone.querySelector('#toast-container');
+          if (toastContainerClone) {
+            toastContainerClone.innerHTML = '';
+          }
+          const htmlContent = '<!DOCTYPE html>\n' + docClone.outerHTML;
+          const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'ubuntu-temp-user-generator.html';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('HTML 文件已开始下载');
+        } catch (e) {
+          showToast('下载失败，请使用浏览器 Ctrl+S 保存页面', 'error');
+        }
+      });
+
+      // 页面初始化
+      function init() {
+        const initialPwd = generateStrongPassword(16);
+        passwordInput.value = initialPwd;
+        updatePasswordStrength(initialPwd);
+        highlightQuickDaysBtn(7);
+        setExpiryMode('never');
+      }
+
+      init();
+    })();
+  </script>
+
+</body></html>

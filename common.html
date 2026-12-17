@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>开发命令速查手册</title>
+<style>
+:root {
+  --bg: #f8fafc;
+  --card-bg: #ffffff;
+  --text: #1e293b;
+  --text-secondary: #64748b;
+  --border: #e2e8f0;
+  --primary: #667eea;
+  --primary-dark: #764ba2;
+  --accent: #f59e0b;
+  --success: #10b981;
+  --radius: 8px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+  --shadow-hover: 0 4px 12px rgba(0,0,0,0.12);
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: "SF Mono", Monaco, "Courier New", monospace;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* 头部横幅 */
+.header {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: white;
+  padding: 40px 24px 32px;
+  text-align: center;
+}
+.header h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; }
+.header p { font-size: 14px; opacity: 0.85; margin-top: 8px; }
+
+/* 标签栏 */
+.tabs {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  padding: 16px 24px 0;
+  background: white;
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.tab-btn {
+  padding: 10px 20px;
+  border: none;
+  background: none;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+  font-family: var(--font);
+}
+.tab-btn:hover { color: var(--primary); }
+.tab-btn.active {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+}
+
+/* 搜索区域 */
+.search-area {
+  max-width: 960px;
+  margin: 24px auto 0;
+  padding: 0 24px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.search-box {
+  flex: 1;
+  position: relative;
+}
+.search-box input {
+  width: 100%;
+  padding: 10px 14px 10px 36px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 14px;
+  font-family: var(--font);
+  outline: none;
+  transition: border-color 0.2s;
+}
+.search-box input:focus { border-color: var(--primary); }
+.search-box::before {
+  content: "\1F50D";
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 14px;
+}
+.filter-btn {
+  padding: 10px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: white;
+  font-size: 13px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: var(--font);
+  white-space: nowrap;
+}
+.filter-btn:hover { border-color: var(--primary); color: var(--primary); }
+.filter-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+/* 命令卡片区 */
+.content {
+  max-width: 1200px;
+  margin: 20px auto 40px;
+}
+.group-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  margin: 28px 0 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.group-title:first-child { margin-top: 0; }
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  transition: all 0.2s;
+  position: relative;
+}
+.card:hover { box-shadow: var(--shadow-hover); transform: translateY(-1px); }
+
+.card-actions {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  gap: 4px;
+}
+.card-btn {
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  transition: all 0.15s;
+}
+.copy-btn { color: var(--text-secondary); }
+.copy-btn:hover { background: #f1f5f9; color: var(--primary); }
+.copy-btn.copied { color: var(--success); }
+.fav-btn { color: var(--text-secondary); }
+.fav-btn:hover { color: var(--accent); }
+.fav-btn.favorited { color: var(--accent); }
+
+.card-command {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  background: #f1f5f9;
+  padding: 8px 10px;
+  border-radius: 4px;
+  margin: 6px 40px 8px 0;
+  word-break: break-all;
+  line-height: 1.5;
+  color: #334155;
+}
+.card-desc {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+/* 空状态 */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-secondary);
+  display: none;
+}
+.empty-state.show { display: block; }
+.empty-icon { font-size: 40px; margin-bottom: 12px; }
+.empty-state p { font-size: 14px; }
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: #1e293b;
+  color: white;
+  padding: 10px 20px;
+  border-radius: var(--radius);
+  font-size: 13px;
+  z-index: 9999;
+  opacity: 0;
+  transition: all 0.3s ease;
+  pointer-events: none;
+}
+.toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+/* 底部 */
+.footer {
+  text-align: center;
+  padding: 24px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  border-top: 1px solid var(--border);
+  margin-top: 20px;
+}
+
+/* 响应式 */
+/* 平板端：768px - 1199px，一行2个卡片 */
+@media (max-width: 1199px) {
+  .cards-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* 手机端：< 768px，一行1个卡片 */
+@media (max-width: 767px) {
+  .cards-grid { grid-template-columns: repeat(1, 1fr); }
+  .tabs { flex-wrap: wrap; }
+  .search-area { flex-direction: column; }
+  .search-box { width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>开发命令速查手册</h1>
+  <p>Git / Docker / Mac终端 / Linux服务器 常用命令一键查找复制</p>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" data-tab="git">Git命令</button>
+  <button class="tab-btn" data-tab="docker">Docker命令</button>
+  <button class="tab-btn" data-tab="mac">Mac终端</button>
+  <button class="tab-btn" data-tab="linux">Linux服务器</button>
+</div>
+
+<div class="search-area">
+  <div class="search-box">
+    <input type="text" id="searchInput" placeholder="搜索命令或描述...">
+  </div>
+  <button class="filter-btn" id="filterFavBtn">&#9734; 收藏</button>
+</div>
+
+<div class="content" id="content"></div>
+
+<div class="toast" id="toast"></div>
+
+<div class="footer">
+  <p>开发命令速查手册 &middot; 本地离线使用 &middot; 收藏数据保存在浏览器本地</p>
+</div>
+
+<script>
+// ========== 命令数据 ==========
+const commandsData = {
+  git: {
+    label: "Git命令",
+    groups: [
+      {
+        title: "基础操作",
+        items: [
+          { cmd: "git init", desc: "初始化一个新的Git仓库" },
+          { cmd: "git clone <url>", desc: "克隆远程仓库到本地" },
+          { cmd: "git add <file>", desc: "添加指定文件到暂存区" },
+          { cmd: "git add .", desc: "添加所有改动文件到暂存区" },
+          { cmd: "git commit -m \"<msg>\"", desc: "提交暂存区内容" },
+          { cmd: "git status", desc: "查看工作区和暂存区状态" },
+          { cmd: "git log", desc: "查看提交历史" },
+          { cmd: "git diff", desc: "查看尚未暂存的改动" }
+        ]
+      },
+      {
+        title: "分支管理",
+        items: [
+          { cmd: "git branch", desc: "列出所有本地分支" },
+          { cmd: "git branch <name>", desc: "创建新分支" },
+          { cmd: "git checkout <branch>", desc: "切换到指定分支" },
+          { cmd: "git checkout -b <name>", desc: "创建并切换到新分支" },
+          { cmd: "git merge <branch>", desc: "合并指定分支到当前分支" },
+          { cmd: "git rebase <branch>", desc: "变基到目标分支" },
+          { cmd: "git branch -d <name>", desc: "删除本地分支" },
+          { cmd: "git stash", desc: "暂存当前工作区改动" }
+        ]
+      },
+      {
+        title: "远程仓库",
+        items: [
+          { cmd: "git remote -v", desc: "查看远程仓库地址" },
+          { cmd: "git remote add <name> <url>", desc: "添加远程仓库" },
+          { cmd: "git push <remote> <branch>", desc: "推送本地提交到远程" },
+          { cmd: "git pull", desc: "从远程拉取并合并代码" },
+          { cmd: "git fetch", desc: "从远程获取最新改动但不合并" },
+          { cmd: "git clone --depth 1 <url>", desc: "浅克隆（只拉取最新一次提交）" }
+        ]
+      },
+      {
+        title: "撤销修改",
+        items: [
+          { cmd: "git reset HEAD <file>", desc: "从暂存区移除文件" },
+          { cmd: "git checkout -- <file>", desc: "撤销工作区文件的改动" },
+          { cmd: "git reset --soft HEAD~1", desc: "撤销最近一次commit保留改动" },
+          { cmd: "git reset --hard HEAD~1", desc: "彻底撤销最近一次commit" },
+          { cmd: "git revert <commit>", desc: "创建新提交来撤销指定提交" }
+        ]
+      },
+      {
+        title: "配置",
+        items: [
+          { cmd: "git config --global user.name \"<name>\"", desc: "设置全局用户名" },
+          { cmd: "git config --global user.email \"<email>\"", desc: "设置全局邮箱" },
+          { cmd: "git config --list", desc: "查看所有配置项" },
+          { cmd: "git config --global alias.<name> <cmd>", desc: "设置命令别名" }
+        ]
+      },
+      {
+        title: "标签管理",
+        items: [
+          { cmd: "git tag", desc: "列出所有标签" },
+          { cmd: "git tag <name>", desc: "创建轻量标签" },
+          { cmd: "git tag -a <name> -m \"<msg>\"", desc: "创建附注标签" },
+          { cmd: "git tag -d <name>", desc: "删除本地标签" },
+          { cmd: "git push origin <tag>", desc: "推送指定标签到远程" },
+          { cmd: "git push origin --tags", desc: "推送所有标签到远程" }
+        ]
+      }
+    ]
+  },
+  docker: {
+    label: "Docker命令",
+    groups: [
+      {
+        title: "镜像管理",
+        items: [
+          { cmd: "docker pull <image>", desc: "从仓库拉取镜像" },
+          { cmd: "docker build -t <name> .", desc: "基于Dockerfile构建镜像" },
+          { cmd: "docker images", desc: "列出本地所有镜像" },
+          { cmd: "docker rmi <image>", desc: "删除本地镜像" },
+          { cmd: "docker tag <src> <tag>", desc: "为镜像打标签" },
+          { cmd: "docker push <image>", desc: "推送镜像到远程仓库" },
+          { cmd: "docker save -o <file> <image>", desc: "导出镜像为tar文件" },
+          { cmd: "docker load -i <file>", desc: "从tar文件加载镜像" }
+        ]
+      },
+      {
+        title: "容器管理",
+        items: [
+          { cmd: "docker run -d --name <name> <image>", desc: "以后台模式运行容器" },
+          { cmd: "docker run -p <host>:<cont> <image>", desc: "映射端口运行容器" },
+          { cmd: "docker run -v <host>:<cont> <image>", desc: "挂载数据卷运行容器" },
+          { cmd: "docker ps", desc: "查看运行中的容器" },
+          { cmd: "docker stop <container>", desc: "停止运行中的容器" },
+          { cmd: "docker start <container>", desc: "启动已停止的容器" },
+          { cmd: "docker rm <container>", desc: "删除已停止的容器" },
+          { cmd: "docker exec -it <container> bash", desc: "进入容器内部执行命令" },
+          { cmd: "docker logs <container>", desc: "查看容器运行日志" },
+          { cmd: "docker inspect <container>", desc: "查看容器详细信息" }
+        ]
+      },
+      {
+        title: "网络管理",
+        items: [
+          { cmd: "docker network ls", desc: "列出所有网络" },
+          { cmd: "docker network create <name>", desc: "创建自定义网络" },
+          { cmd: "docker network connect <net> <cont>", desc: "将容器连接到网络" }
+        ]
+      },
+      {
+        title: "数据卷",
+        items: [
+          { cmd: "docker volume create <name>", desc: "创建数据卷" },
+          { cmd: "docker volume ls", desc: "列出所有数据卷" },
+          { cmd: "docker volume rm <name>", desc: "删除数据卷" }
+        ]
+      },
+      {
+        title: "Docker Compose",
+        items: [
+          { cmd: "docker compose up -d", desc: "后台启动所有服务" },
+          { cmd: "docker compose down", desc: "停止并删除所有服务" },
+          { cmd: "docker compose ps", desc: "查看服务状态" },
+          { cmd: "docker compose logs", desc: "查看服务日志" }
+        ]
+      }
+    ]
+  },
+  mac: {
+    label: "Mac终端命令",
+    groups: [
+      {
+        title: "文件操作",
+        items: [
+          { cmd: "ls", desc: "列出目录内容" },
+          { cmd: "ls -la", desc: "列出目录内容（含隐藏文件、详细信息）" },
+          { cmd: "cd <dir>", desc: "切换目录" },
+          { cmd: "pwd", desc: "显示当前目录路径" },
+          { cmd: "cp <src> <dst>", desc: "复制文件或目录" },
+          { cmd: "mv <src> <dst>", desc: "移动或重命名文件" },
+          { cmd: "rm <file>", desc: "删除文件" },
+          { cmd: "rm -rf <dir>", desc: "强制递归删除目录" },
+          { cmd: "mkdir <dir>", desc: "创建目录" },
+          { cmd: "touch <file>", desc: "创建空文件或更新时间戳" }
+        ]
+      },
+      {
+        title: "进程管理",
+        items: [
+          { cmd: "ps aux", desc: "显示所有进程" },
+          { cmd: "top", desc: "实时显示进程信息" },
+          { cmd: "kill <pid>", desc: "终止指定进程" },
+          { cmd: "killall <name>", desc: "按名称终止进程" }
+        ]
+      },
+      {
+        title: "网络工具",
+        items: [
+          { cmd: "ping <host>", desc: "测试网络连通性" },
+          { cmd: "curl <url>", desc: "发送HTTP请求" },
+          { cmd: "ifconfig", desc: "查看网络接口信息" },
+          { cmd: "netstat -an", desc: "查看网络连接状态" }
+        ]
+      },
+      {
+        title: "系统信息",
+        items: [
+          { cmd: "uname -a", desc: "显示系统信息" },
+          { cmd: "df -h", desc: "查看磁盘使用情况" },
+          { cmd: "du -sh <dir>", desc: "查看目录大小" },
+          { cmd: "whoami", desc: "显示当前用户名" }
+        ]
+      },
+      {
+        title: "软件管理",
+        items: [
+          { cmd: "brew install <pkg>", desc: "安装软件包" },
+          { cmd: "brew update", desc: "更新Homebrew" },
+          { cmd: "brew upgrade", desc: "升级所有软件包" }
+        ]
+      }
+    ]
+  },
+  linux: {
+    label: "Linux服务器命令",
+    groups: [
+      {
+        title: "系统管理",
+        items: [
+          { cmd: "systemctl status <service>", desc: "查看服务状态" },
+          { cmd: "systemctl start <service>", desc: "启动服务" },
+          { cmd: "systemctl stop <service>", desc: "停止服务" },
+          { cmd: "systemctl enable <service>", desc: "设置开机自启" },
+          { cmd: "journalctl -u <service>", desc: "查看服务日志" },
+          { cmd: "hostnamectl", desc: "查看或设置主机名" },
+          { cmd: "timedatectl", desc: "查看或设置时区" }
+        ]
+      },
+      {
+        title: "网络配置",
+        items: [
+          { cmd: "ip addr", desc: "查看IP地址" },
+          { cmd: "ip route", desc: "查看路由表" },
+          { cmd: "ss -tlnp", desc: "查看监听端口" },
+          { cmd: "nmap <host>", desc: "扫描主机端口" },
+          { cmd: "iptables -L", desc: "查看防火墙规则" }
+        ]
+      },
+      {
+        title: "权限管理",
+        items: [
+          { cmd: "chmod 755 <file>", desc: "修改文件权限" },
+          { cmd: "chown user:group <file>", desc: "修改文件所有者" },
+          { cmd: "sudo <cmd>", desc: "以管理员权限执行命令" },
+          { cmd: "usermod -aG <group> <user>", desc: "将用户添加到组" }
+        ]
+      },
+      {
+        title: "服务管理",
+        items: [
+          { cmd: "service <name> start", desc: "启动服务" },
+          { cmd: "service <name> stop", desc: "停止服务" },
+          { cmd: "service <name> restart", desc: "重启服务" }
+        ]
+      },
+      {
+        title: "监控诊断",
+        items: [
+          { cmd: "top", desc: "实时查看系统资源" },
+          { cmd: "htop", desc: "交互式进程查看器" },
+          { cmd: "iostat", desc: "查看IO统计" },
+          { cmd: "vmstat", desc: "查看虚拟内存统计" },
+          { cmd: "dmesg", desc: "查看内核日志" }
+        ]
+      }
+    ]
+  }
+};
+
+// ========== 状态 ==========
+let currentTab = "git";
+let showFavoritesOnly = false;
+let searchKeyword = "";
+const STORAGE_KEY = "cmd_fav_v1";
+
+function getFavorites() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch { return {}; }
+}
+function saveFavorites(favs) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(favs));
+}
+function isFav(tab, idx) { return !!getFavorites()[tab + "_" + idx]; }
+function toggleFav(tab, idx) {
+  const favs = getFavorites();
+  const key = tab + "_" + idx;
+  if (favs[key]) delete favs[key]; else favs[key] = true;
+  saveFavorites(favs);
+}
+
+// ========== 渲染 ==========
+function render() {
+  const content = document.getElementById("content");
+  const data = commandsData[currentTab];
+  const keyword = searchKeyword.trim().toLowerCase();
+
+  let html = "";
+  let totalVisible = 0;
+
+  data.groups.forEach((group) => {
+    let itemsHtml = "";
+    group.items.forEach((item, idx) => {
+      // 计算全局索引
+      const prevGroups = data.groups.slice(0, data.groups.indexOf(group));
+      const globalIdx = prevGroups.reduce((acc, g) => acc + g.items.length, 0) + idx;
+
+      const matchKeyword = !keyword ||
+        item.cmd.toLowerCase().includes(keyword) ||
+        item.desc.toLowerCase().includes(keyword);
+      const matchFav = !showFavoritesOnly || isFav(currentTab, globalIdx);
+      if (!matchKeyword || !matchFav) return;
+
+      const favd = isFav(currentTab, globalIdx);
+      const safeCmd = item.cmd.replace(/\\/g, "\\\\").replace(/`/g, "\\`").replace(/\${/g, "\\${");
+      itemsHtml += `
+        <div class="card">
+          <div class="card-actions">
+            <button class="card-btn copy-btn" title="复制命令" onclick='copyCmd(this, \`${safeCmd}\`)'>&#128203;</button>
+            <button class="card-btn fav-btn ${favd ? "favorited" : ""}" title="收藏" onclick='toggleFavAndRender(${globalIdx})'>${favd ? "&#9733;" : "&#9734;"}</button>
+          </div>
+          <div class="card-command">${escapeHtml(item.cmd)}</div>
+          <div class="card-desc">${escapeHtml(item.desc)}</div>
+        </div>`;
+      totalVisible++;
+    });
+
+    if (itemsHtml) {
+      html += `<div class="group-title">${escapeHtml(group.title)}</div><div class="cards-grid">${itemsHtml}</div>`;
+    }
+  });
+
+  if (totalVisible === 0) {
+    html = `<div class="empty-state show"><div class="empty-icon">&#128270;</div><p>没有找到匹配的命令</p></div>`;
+  }
+
+  content.innerHTML = html;
+}
+
+function escapeHtml(s) {
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+// ========== 交互 ==========
+function copyCmd(btn, cmd) {
+  navigator.clipboard.writeText(cmd).then(() => {
+    btn.classList.add("copied");
+    btn.innerHTML = "&#10003;";
+    showToast("已复制到剪贴板");
+    setTimeout(() => { btn.classList.remove("copied"); btn.innerHTML = "&#128203;"; }, 1500);
+  }).catch(() => {
+    const ta = document.createElement("textarea");
+    ta.value = cmd;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+    showToast("已复制到剪贴板");
+  });
+}
+
+function toggleFavAndRender(idx) {
+  toggleFav(currentTab, idx);
+  render();
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2000);
+}
+
+// ========== 事件绑定 ==========
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentTab = btn.dataset.tab;
+    render();
+  });
+});
+
+document.getElementById("searchInput").addEventListener("input", (e) => {
+  searchKeyword = e.target.value;
+  render();
+});
+
+document.getElementById("filterFavBtn").addEventListener("click", function() {
+  showFavoritesOnly = !showFavoritesOnly;
+  this.classList.toggle("active", showFavoritesOnly);
+  this.innerHTML = showFavoritesOnly ? "&#9733; 收藏" : "&#9734; 收藏";
+  render();
+});
+
+// 初始渲染
+render();
+</script>
+</body>
+</html>
